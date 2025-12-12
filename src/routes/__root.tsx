@@ -43,14 +43,15 @@ function RootPage() {
   return (
     <>
       <HeadContent />
-      <div className="grid min-h-screen">
-        <main className="grid h-full grid-rows-[auto_1fr_auto]">
+      <div className="font-sans relative min-h-screen antialiased">
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:32px_32px]" />
+        <div className="grid min-h-screen grid-rows-[auto_1fr_auto]">
           <Navbar />
           <main className={cn('h-full w-full')}>
             <Outlet />
           </main>
           <Footer />
-        </main>
+        </div>
       </div>
       <TanStackDevtools />
     </>

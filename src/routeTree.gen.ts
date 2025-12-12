@@ -11,27 +11,21 @@
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root';
-import { Route as PublicLayoutImport } from './routes/_public/layout';
 import { Route as ProtectedLayoutImport } from './routes/_protected/layout';
-import { Route as PublicIndexImport } from './routes/_public/index';
+import { Route as IndexImport } from './routes/index';
 import { Route as ProtectedSampleImport } from './routes/_protected/sample';
 
 // Create/Update Routes
-
-const PublicLayoutRoute = PublicLayoutImport.update({
-  id: '/_public',
-  getParentRoute: () => rootRoute,
-} as any);
 
 const ProtectedLayoutRoute = ProtectedLayoutImport.update({
   id: '/_protected',
   getParentRoute: () => rootRoute,
 } as any);
 
-const PublicIndexRoute = PublicIndexImport.update({
+const IndexRoute = IndexImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => PublicLayoutRoute,
+  getParentRoute: () => rootRoute,
 } as any);
 
 const ProtectedSampleRoute = ProtectedSampleImport.update({
@@ -44,18 +38,18 @@ const ProtectedSampleRoute = ProtectedSampleImport.update({
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/';
+      path: '/';
+      fullPath: '/';
+      preLoaderRoute: typeof IndexImport;
+      parentRoute: typeof rootRoute;
+    };
     '/_protected': {
       id: '/_protected';
       path: '';
       fullPath: '';
       preLoaderRoute: typeof ProtectedLayoutImport;
-      parentRoute: typeof rootRoute;
-    };
-    '/_public': {
-      id: '/_public';
-      path: '';
-      fullPath: '';
-      preLoaderRoute: typeof PublicLayoutImport;
       parentRoute: typeof rootRoute;
     };
     '/_protected/sample': {
@@ -64,13 +58,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/sample';
       preLoaderRoute: typeof ProtectedSampleImport;
       parentRoute: typeof ProtectedLayoutImport;
-    };
-    '/_public/': {
-      id: '/_public/';
-      path: '/';
-      fullPath: '/';
-      preLoaderRoute: typeof PublicIndexImport;
-      parentRoute: typeof PublicLayoutImport;
     };
   }
 }
@@ -89,53 +76,42 @@ const ProtectedLayoutRouteWithChildren = ProtectedLayoutRoute._addFileChildren(
   ProtectedLayoutRouteChildren
 );
 
-interface PublicLayoutRouteChildren {
-  PublicIndexRoute: typeof PublicIndexRoute;
-}
-
-const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
-  PublicIndexRoute: PublicIndexRoute,
-};
-
-const PublicLayoutRouteWithChildren = PublicLayoutRoute._addFileChildren(PublicLayoutRouteChildren);
-
 export interface FileRoutesByFullPath {
-  '': typeof PublicLayoutRouteWithChildren;
+  '/': typeof IndexRoute;
+  '': typeof ProtectedLayoutRouteWithChildren;
   '/sample': typeof ProtectedSampleRoute;
-  '/': typeof PublicIndexRoute;
 }
 
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute;
   '': typeof ProtectedLayoutRouteWithChildren;
   '/sample': typeof ProtectedSampleRoute;
-  '/': typeof PublicIndexRoute;
 }
 
 export interface FileRoutesById {
   __root__: typeof rootRoute;
+  '/': typeof IndexRoute;
   '/_protected': typeof ProtectedLayoutRouteWithChildren;
-  '/_public': typeof PublicLayoutRouteWithChildren;
   '/_protected/sample': typeof ProtectedSampleRoute;
-  '/_public/': typeof PublicIndexRoute;
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '' | '/sample' | '/';
+  fullPaths: '/' | '' | '/sample';
   fileRoutesByTo: FileRoutesByTo;
-  to: '' | '/sample' | '/';
-  id: '__root__' | '/_protected' | '/_public' | '/_protected/sample' | '/_public/';
+  to: '/' | '' | '/sample';
+  id: '__root__' | '/' | '/_protected' | '/_protected/sample';
   fileRoutesById: FileRoutesById;
 }
 
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute;
   ProtectedLayoutRoute: typeof ProtectedLayoutRouteWithChildren;
-  PublicLayoutRoute: typeof PublicLayoutRouteWithChildren;
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   ProtectedLayoutRoute: ProtectedLayoutRouteWithChildren,
-  PublicLayoutRoute: PublicLayoutRouteWithChildren,
 };
 
 export const routeTree = rootRoute
@@ -148,9 +124,12 @@ export const routeTree = rootRoute
     "__root__": {
       "filePath": "__root.tsx",
       "children": [
-        "/_protected",
-        "/_public"
+        "/",
+        "/_protected"
       ]
+    },
+    "/": {
+      "filePath": "index.tsx"
     },
     "/_protected": {
       "filePath": "_protected/layout.tsx",
@@ -158,19 +137,9 @@ export const routeTree = rootRoute
         "/_protected/sample"
       ]
     },
-    "/_public": {
-      "filePath": "_public/layout.tsx",
-      "children": [
-        "/_public/"
-      ]
-    },
     "/_protected/sample": {
       "filePath": "_protected/sample.tsx",
       "parent": "/_protected"
-    },
-    "/_public/": {
-      "filePath": "_public/index.tsx",
-      "parent": "/_public"
     }
   }
 }

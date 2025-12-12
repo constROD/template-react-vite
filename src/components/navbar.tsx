@@ -25,7 +25,7 @@ export function Navbar() {
   const pathname = routerState.location.pathname;
 
   return (
-    <div className="border-b">
+    <div className="border-b border-border bg-background">
       <div className="container mx-auto flex h-16 items-center px-4">
         <div className="flex w-full items-center justify-between">
           <NavigationMenu>
@@ -34,11 +34,11 @@ export function Navbar() {
                 <NavigationMenuLink asChild>
                   <Link
                     to="/"
-                    className={cn(navigationMenuTriggerStyle(), {
-                      'font-bold': pathname === '/',
+                    className={cn(navigationMenuTriggerStyle(), 'font-mono', {
+                      'bg-muted font-bold': pathname === '/',
                     })}
                   >
-                    Home
+                    ~/home
                   </Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -46,11 +46,11 @@ export function Navbar() {
                 <NavigationMenuLink asChild>
                   <Link
                     to="/sample"
-                    className={cn(navigationMenuTriggerStyle(), {
-                      'font-bold': pathname === '/sample',
+                    className={cn(navigationMenuTriggerStyle(), 'font-mono', {
+                      'bg-muted font-bold': pathname === '/sample',
                     })}
                   >
-                    Sample
+                    ~/sample
                   </Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -80,14 +80,14 @@ function AuthenticationButton() {
         <DropdownMenuTrigger className="focus:outline-none">
           <Avatar className="h-8 w-8 cursor-pointer transition-opacity hover:opacity-80">
             <AvatarImage src="" alt="User avatar" />
-            <AvatarFallback className="bg-primary text-primary-foreground">
+            <AvatarFallback className="font-mono bg-primary text-primary-foreground">
               {getUserInitials(user.name || user.email)}
             </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            className="flex cursor-pointer items-center gap-2"
+            className="font-mono flex cursor-pointer items-center gap-2"
             onClick={authContext.logout}
           >
             <LogOut className="h-4 w-4" />
@@ -101,7 +101,7 @@ function AuthenticationButton() {
   return (
     <button
       onClick={() => authContext.login('test@test.com', 'password')}
-      className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+      className="font-mono flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
     >
       <User className="h-4 w-4" />
       Login

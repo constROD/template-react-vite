@@ -61,10 +61,13 @@ src/
 - Use descriptive and hierarchical query keys
 - Follow REST-like patterns: `['/[entity]', ...params]`
 - Include relevant parameters in query keys for proper cache invalidation
+- For infinite queries, include `/infinite` segment to differentiate from regular search queries
+- Include parent identifiers (e.g., `groupId`) as separate key segments for granular cache invalidation
 - Examples:
-  - Single entity: `['/[entity]', entityId]`
+  - Single entity: `['/[entity]s', entityId]`
   - Multiple entities: `['/[entity]s']`
   - Search: `['/[entity]s', '/search', searchParams]`
+  - Infinite search: `['/[entity]s', '/search', '/infinite', parentId, { ...payload }]`
 
 ## CRUD Query Examples
 
@@ -107,23 +110,61 @@ export function useSearch[Entity]sQuery({ payload,  ...args }: UseSearch[Entity]
 ```
 
 ### 3. Search Query with Infinite Scroll (Read Multiple)
+
+Use this pattern for infinite scroll queries. The query key includes `/infinite` to differentiate from regular search queries, and parent identifiers (e.g., `groupId`) are extracted as separate segments for granular cache invalidation.
+
 ```typescript
 // use-search-[entity]s-infinite-query.ts
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { search[Entity]s, type Search[Entity]sData } from '@/data';
+import { get[Entity]sSearch, type Get[Entity]sSearchData, type Get[Entity]sSearchResponse } from '@/data';
+import {
+  useInfiniteQuery,
+  type InfiniteData,
+  type UseInfiniteQueryOptions,
+} from '@tanstack/react-query';
 
-export type UseSearch[Entity]sInfiniteQueryArgs = Search[Entity]sData;
+export type UseSearch[Entity]sInfiniteQueryArgs = Omit<
+  UseInfiniteQueryOptions<
+    Get[Entity]sSearchResponse,
+    Error,
+    InfiniteData<Get[Entity]sSearchResponse>,
+    Get[Entity]sSearchResponse,
+    readonly unknown[],
+    number
+  >,
+  'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam' | 'getPreviousPageParam'
+> & {
+  payload: Get[Entity]sSearchData;
+};
 
-export function useSearch[Entity]sInfiniteQuery(args?: UseSearch[Entity]sInfiniteQueryArgs) {
+export function useSearch[Entity]sInfiniteQuery({
+  payload,
+  ...options
+}: UseSearch[Entity]sInfiniteQueryArgs) {
   return useInfiniteQuery({
-    queryKey: ['/[entity]s', '/search', args],
-    queryFn: ({ pageParam }) => search[Entity]s({ ...args, page: pageParam }),
+    ...options,
+    queryKey: ['/[entity]s', '/search', '/infinite', payload.[parentId], { ...payload }] as const,
+    queryFn: ({ pageParam }) => get[Entity]sSearch({ ...payload, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: lastPage => lastPage.next_page,
     getPreviousPageParam: firstPage => firstPage.previous_page,
   });
 }
 ```
+
+**Query Key Structure Explained:**
+- `'/[entity]s'`: Entity namespace
+- `'/search'`: Operation type
+- `'/infinite'`: Differentiates from regular search queries (important for cache separation)
+- `payload.[parentId]`: Parent identifier extracted for granular invalidation (e.g., `payload.groupId`)
+- `{ ...payload }`: Spread payload object for complete cache key uniqueness
+
+**Type Parameters Explained:**
+- `TQueryFnData`: Response type from the API (`Get[Entity]sSearchResponse`)
+- `TError`: Error type (`Error`)
+- `TData`: Transformed data type (`InfiniteData<Get[Entity]sSearchResponse>`)
+- `TQueryData`: Data type stored in cache (`Get[Entity]sSearchResponse`)
+- `TQueryKey`: Query key type (`readonly unknown[]`)
+- `TPageParam`: Page parameter type (`number`) - Required for proper `pageParam` typing in `queryFn`
 
 ### Complete CRUD Query Folder Structure Example
 ```

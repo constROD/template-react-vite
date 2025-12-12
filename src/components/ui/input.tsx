@@ -2,18 +2,19 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  required?: boolean;
+}
+
 const BaseInput = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
     return (
       <input
         type={type}
         className={cn(
-          'box-border h-[44px] w-full md:w-full',
-          'border-base-400 rounded-2xl border',
-          'px-3 md:px-4',
-          'placeholder:text-base-400',
-          'focus:border-primary-focus focus:border-[2px] focus:outline-none focus:ring-0',
-          'disabled:border-base-400 disabled:text-base-400 disabled:bg-white',
+          'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
         ref={ref}
@@ -24,18 +25,15 @@ const BaseInput = React.forwardRef<HTMLInputElement, InputProps>(
 );
 BaseInput.displayName = 'BaseInput';
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
-  error?: string;
-  required?: boolean;
-}
-
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, label, error, required, ...props }, ref) => {
     if (label) {
       return (
         <div className="flex flex-col gap-2">
-          <label htmlFor={props.id ?? label} className="text-muted-foreground">
+          <label
+            htmlFor={props.id ?? label}
+            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          >
             {label}
             {required && <span className="ml-1 text-red-500">*</span>}
           </label>
